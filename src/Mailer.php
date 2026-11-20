@@ -391,8 +391,11 @@ class Mailer
         if (!$this->connect()) {
             return false;
         }
-        $this->sendCommand('MAIL FROM: <' . $message->getFromAddress() . '>');
+        $from = $message->getFromAddress();
+        Message::validateAddress($from);
+        $this->sendCommand('MAIL FROM: <' . $from . '>');
         foreach ($message->getRecipients() as $address) {
+            Message::validateAddress($address);
             $this->sendCommand('RCPT TO: <' . $address . '>');
         }
         $this->sendCommand('DATA');
