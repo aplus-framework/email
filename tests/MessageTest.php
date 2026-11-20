@@ -14,6 +14,7 @@ use Aplus\Email\Header;
 use Aplus\Email\Mailer;
 use Aplus\Email\Message;
 use Aplus\Email\XPriority;
+use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -102,22 +103,36 @@ final class MessageTest extends TestCase
         self::assertNull($this->message->getFromName());
     }
 
+    public function testInvalidSmtpAddressWithCrLf() : void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage("Invalid SMTP address (contains CR LF): foo@bar.com\n");
+        $this->message->addTo("foo@bar.com\n", 'Foo');
+    }
+
+    public function testInvalidSmtpAddress() : void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid SMTP address: foo@bar');
+        $this->message->addTo('foo@bar', 'Foo');
+    }
+
     public function testHeaders() : void
     {
         self::assertSame(['mime-version' => '1.0'], $this->message->getHeaders());
         self::assertSame('1.0', $this->message->getHeader('MIME-Version'));
-        $this->message->setHeader('To', 'foo@bar');
+        $this->message->setHeader('To', 'foo@bar.com');
         self::assertSame(
-            ['mime-version' => '1.0', 'to' => 'foo@bar'],
+            ['mime-version' => '1.0', 'to' => 'foo@bar.com'],
             $this->message->getHeaders()
         );
         $this->message->setHeader('MIME-Version', '2.0');
         self::assertSame(
-            ['mime-version' => '2.0', 'to' => 'foo@bar'],
+            ['mime-version' => '2.0', 'to' => 'foo@bar.com'],
             $this->message->getHeaders()
         );
         self::assertSame(
-            "MIME-Version: 2.0\r\nTo: foo@bar",
+            "MIME-Version: 2.0\r\nTo: foo@bar.com",
             $this->message->renderHeaders()
         );
     }
@@ -192,21 +207,21 @@ final class MessageTest extends TestCase
     {
         self::assertSame([], $this->message->getReplyTo());
         self::assertNull($this->message->getHeader(Header::REPLY_TO));
-        $this->message->addReplyTo('foo@bar');
+        $this->message->addReplyTo('foo@bar.com');
         self::assertSame([
-            'foo@bar' => null,
+            'foo@bar.com' => null,
         ], $this->message->getReplyTo());
         self::assertSame(
-            'foo@bar',
+            'foo@bar.com',
             $this->message->getHeader(Header::REPLY_TO)
         );
-        $this->message->addReplyTo('foo@baz', 'Baz');
+        $this->message->addReplyTo('foo@baz.com', 'Baz');
         self::assertSame([
-            'foo@bar' => null,
-            'foo@baz' => 'Baz',
+            'foo@bar.com' => null,
+            'foo@baz.com' => 'Baz',
         ], $this->message->getReplyTo());
         self::assertSame(
-            'foo@bar, "Baz" <foo@baz>',
+            'foo@bar.com, "Baz" <foo@baz.com>',
             $this->message->getHeader(Header::REPLY_TO)
         );
         $this->message->removeReplyTo();
@@ -218,21 +233,21 @@ final class MessageTest extends TestCase
     {
         self::assertSame([], $this->message->getBcc());
         self::assertNull($this->message->getHeader(Header::BCC));
-        $this->message->addBcc('foo@bar');
+        $this->message->addBcc('foo@bar.com');
         self::assertSame([
-            'foo@bar' => null,
+            'foo@bar.com' => null,
         ], $this->message->getBcc());
         self::assertSame(
-            'foo@bar',
+            'foo@bar.com',
             $this->message->getHeader(Header::BCC)
         );
-        $this->message->addBcc('foo@baz', 'Baz');
+        $this->message->addBcc('foo@baz.com', 'Baz');
         self::assertSame([
-            'foo@bar' => null,
-            'foo@baz' => 'Baz',
+            'foo@bar.com' => null,
+            'foo@baz.com' => 'Baz',
         ], $this->message->getBcc());
         self::assertSame(
-            'foo@bar, "Baz" <foo@baz>',
+            'foo@bar.com, "Baz" <foo@baz.com>',
             $this->message->getHeader(Header::BCC)
         );
         $this->message->removeBcc();
@@ -244,21 +259,21 @@ final class MessageTest extends TestCase
     {
         self::assertSame([], $this->message->getCc());
         self::assertNull($this->message->getHeader(Header::CC));
-        $this->message->addCc('foo@bar');
+        $this->message->addCc('foo@bar.com');
         self::assertSame([
-            'foo@bar' => null,
+            'foo@bar.com' => null,
         ], $this->message->getCc());
         self::assertSame(
-            'foo@bar',
+            'foo@bar.com',
             $this->message->getHeader(Header::CC)
         );
-        $this->message->addCc('foo@baz', 'Baz');
+        $this->message->addCc('foo@baz.com', 'Baz');
         self::assertSame([
-            'foo@bar' => null,
-            'foo@baz' => 'Baz',
+            'foo@bar.com' => null,
+            'foo@baz.com' => 'Baz',
         ], $this->message->getCc());
         self::assertSame(
-            'foo@bar, "Baz" <foo@baz>',
+            'foo@bar.com, "Baz" <foo@baz.com>',
             $this->message->getHeader(Header::CC)
         );
         $this->message->removeCc();
@@ -270,21 +285,21 @@ final class MessageTest extends TestCase
     {
         self::assertSame([], $this->message->getTo());
         self::assertNull($this->message->getHeader(Header::TO));
-        $this->message->addTo('foo@bar');
+        $this->message->addTo('foo@bar.com');
         self::assertSame([
-            'foo@bar' => null,
+            'foo@bar.com' => null,
         ], $this->message->getTo());
         self::assertSame(
-            'foo@bar',
+            'foo@bar.com',
             $this->message->getHeader(Header::TO)
         );
-        $this->message->addTo('foo@baz', 'Baz');
+        $this->message->addTo('foo@baz.com', 'Baz');
         self::assertSame([
-            'foo@bar' => null,
-            'foo@baz' => 'Baz',
+            'foo@bar.com' => null,
+            'foo@baz.com' => 'Baz',
         ], $this->message->getTo());
         self::assertSame(
-            'foo@bar, "Baz" <foo@baz>',
+            'foo@bar.com, "Baz" <foo@baz.com>',
             $this->message->getHeader(Header::TO)
         );
         $this->message->removeTo();
@@ -324,14 +339,14 @@ final class MessageTest extends TestCase
     public function testRecipients() : void
     {
         self::assertSame([], $this->message->getRecipients());
-        $this->message->addTo('foo@bar');
-        $this->message->addTo('foo@bar');
-        $this->message->addCc('baz@bar');
-        $this->message->addBcc('foo@baz');
+        $this->message->addTo('foo@bar.com');
+        $this->message->addTo('foo@bar.com');
+        $this->message->addCc('baz@bar.com');
+        $this->message->addBcc('foo@baz.com');
         self::assertSame([
-            'foo@bar',
-            'baz@bar',
-            'foo@baz',
+            'foo@bar.com',
+            'baz@bar.com',
+            'foo@baz.com',
         ], $this->message->getRecipients());
     }
 
@@ -345,18 +360,18 @@ final class MessageTest extends TestCase
 
     public function testFormatAddress() : void
     {
-        self::assertSame('foo@bar', MessageMock::formatAddress('foo@bar'));
-        self::assertSame('"Foo Bar" <foo@bar>', MessageMock::formatAddress('foo@bar', 'Foo Bar'));
+        self::assertSame('foo@bar.com', MessageMock::formatAddress('foo@bar.com'));
+        self::assertSame('"Foo Bar" <foo@bar.com>', MessageMock::formatAddress('foo@bar.com', 'Foo Bar'));
     }
 
     public function testFormatAddressList() : void
     {
         self::assertSame(
-            'foo@bar, "Baz" <foo@baz>, "Foo" <foo@foo>',
+            'foo@bar.com, "Baz" <foo@baz.com>, "Foo" <foo@foo.com>',
             MessageMock::formatAddressList([
-                'foo@bar' => null,
-                'foo@baz' => 'Baz',
-                'foo@foo' => 'Foo',
+                'foo@bar.com' => null,
+                'foo@baz.com' => 'Baz',
+                'foo@foo.com' => 'Foo',
             ])
         );
     }
@@ -373,12 +388,11 @@ final class MessageTest extends TestCase
 
     public function testSendWithInvalidFromAddress() : void
     {
-        $this->message->setFrom('foo');
-        $this->expectException(LogicException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
-            "The message 'From' address 'foo' is not a valid email"
+            'Invalid SMTP address: foo.com'
         );
-        $this->message->validate();
+        $this->message->setFrom('foo.com');
     }
 
     public function testSendWithoutToAddress() : void
@@ -394,7 +408,7 @@ final class MessageTest extends TestCase
 
     public function testSendWithoutSubject() : void
     {
-        $this->message->setFrom('foo@bar.com')->addTo('foo@baz');
+        $this->message->setFrom('foo@bar.com')->addTo('foo@baz.com');
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             "The message 'Subject' is empty"
@@ -405,7 +419,7 @@ final class MessageTest extends TestCase
     public function testSendWithoutBody() : void
     {
         $this->message->setFrom('foo@bar.com')
-            ->addTo('foo@baz')
+            ->addTo('foo@baz.com')
             ->setSubject('Foo bar');
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
@@ -417,7 +431,7 @@ final class MessageTest extends TestCase
     public function testSendWithBodyAsEmptyString() : void
     {
         $this->message->setFrom('foo@bar.com')
-            ->addTo('foo@baz')
+            ->addTo('foo@baz.com')
             ->setSubject('Foo bar')
             ->setHtmlContent('');
         $this->expectException(LogicException::class);
@@ -431,33 +445,33 @@ final class MessageTest extends TestCase
     {
         $header = null;
         self::assertSame([], $this->message->extractEmails($header));
-        $header = 'foo@bar';
+        $header = 'foo@bar.com';
         self::assertSame([
-            'foo@bar' => null,
+            'foo@bar.com' => null,
         ], $this->message->extractEmails($header));
-        $header = 'foo@bar, foo@baz';
+        $header = 'foo@bar.com, foo@baz.com';
         self::assertSame([
-            'foo@bar' => null,
-            'foo@baz' => null,
+            'foo@bar.com' => null,
+            'foo@baz.com' => null,
         ], $this->message->extractEmails($header));
-        $header = 'foo@bar, foo@baz, "Foo Foo" <foo@foo.com>"';
+        $header = 'foo@bar.com, foo@baz.com, "Foo Foo" <foo@foo.com>"';
         self::assertSame([
-            'foo@bar' => null,
-            'foo@baz' => null,
+            'foo@bar.com' => null,
+            'foo@baz.com' => null,
             'foo@foo.com' => 'Foo Foo',
         ], $this->message->extractEmails($header));
-        $header = '"John   Doe" <john@doe.com>, foo@bar, foo@baz, "Foo Foo" <foo@foo.com>"';
+        $header = '"John   Doe" <john@doe.com>, foo@bar.com, foo@baz.com, "Foo Foo" <foo@foo.com>"';
         self::assertSame([
             'john@doe.com' => 'John Doe',
-            'foo@bar' => null,
-            'foo@baz' => null,
+            'foo@bar.com' => null,
+            'foo@baz.com' => null,
             'foo@foo.com' => 'Foo Foo',
         ], $this->message->extractEmails($header));
-        $header = ' " John    Doe " <  john@doe.com >, foo @  bar, foo @baz ,"Foo   Foo"   <  foo@ foo.com >"';
+        $header = ' " John    Doe " <  john@doe.com >, foo @  bar.com, foo @baz.com ,"Foo   Foo"   <  foo@ foo.com >"';
         self::assertSame([
             'john@doe.com' => 'John Doe',
-            'foo@bar' => null,
-            'foo@baz' => null,
+            'foo@bar.com' => null,
+            'foo@baz.com' => null,
             'foo@foo.com' => 'Foo Foo',
         ], $this->message->extractEmails($header));
     }

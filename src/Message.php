@@ -10,6 +10,7 @@
 namespace Aplus\Email;
 
 use DateTime;
+use InvalidArgumentException;
 use JetBrains\PhpStorm\Language;
 use LogicException;
 use Random\RandomException;
@@ -1098,8 +1099,23 @@ class Message implements Stringable
         ];
     }
 
+    public static function validateAddress(string $address) : void
+    {
+        if (\str_contains($address, "\r") || \str_contains($address, "\n")) {
+            throw new InvalidArgumentException(
+                'Invalid SMTP address (contains CR LF): ' . $address
+            );
+        }
+        if (!\filter_var($address, \FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException(
+                'Invalid SMTP address: ' . $address
+            );
+        }
+    }
+
     protected static function formatAddress(string $address, ?string $name = null) : string
     {
+        static::validateAddress($address);
         return $name !== null
             ? '"' . $name . '" <' . $address . '>'
             : $address;
