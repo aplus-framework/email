@@ -168,8 +168,25 @@ class Message implements Stringable
      */
     public function setHeader(string $name, string $value) : static
     {
-        $this->headers[\strtolower($name)] = $value;
+        $name = $this->checkHeaderName($name);
+        $this->headers[\strtolower($name)] = $this->checkHeaderValue($value);
         return $this;
+    }
+
+    protected function checkHeaderName(string $name) : string
+    {
+        if (!\preg_match('/^[A-Za-z0-9][A-Za-z0-9-]*$/', $name)) {
+            throw new LogicException('Invalid header name: ' . $name);
+        }
+        return $name;
+    }
+
+    protected function checkHeaderValue(string $value) : string
+    {
+        if (\preg_match('/[\r\n]/', $value)) {
+            throw new LogicException('Header values cannot contain CR or LF');
+        }
+        return $value;
     }
 
     /**

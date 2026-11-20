@@ -14,6 +14,7 @@ use Aplus\Email\Header;
 use Aplus\Email\Mailer;
 use Aplus\Email\Message;
 use Aplus\Email\XPriority;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 
 final class MessageTest extends TestCase
@@ -121,6 +122,20 @@ final class MessageTest extends TestCase
         );
     }
 
+    public function testInvalidHeaderName() : void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Invalid header name: -foo');
+        $this->message->setHeader('-foo', 'foo');
+    }
+
+    public function testInvalidHeaderValue() : void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Header values cannot contain CR or LF');
+        $this->message->setHeader('foo', "foo\nbar");
+    }
+
     public function testRemoveHeader() : void
     {
         self::assertSame('1.0', $this->message->getHeader('MIME-Version'));
@@ -130,7 +145,7 @@ final class MessageTest extends TestCase
 
     public function testSanitizeSpacesInHeaderLines() : void
     {
-        $value = "  Foo bar\nNew          line\n áéíóú  😄\n";
+        $value = '  Foo bar New          line áéíóú  😄';
         $this->message->setSubject($value);
         self::assertSame($value, $this->message->getSubject());
         self::assertSame(
@@ -286,7 +301,7 @@ final class MessageTest extends TestCase
 
     public function testInvalidAttachmentPath() : void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Attachment file not found: ' . __DIR__);
         $this->message->addAttachment(__DIR__);
     }
@@ -301,7 +316,7 @@ final class MessageTest extends TestCase
 
     public function testInvalidInlineAttachmentPath() : void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Attachment file not found: ' . __DIR__);
         $this->message->setInlineAttachment(__DIR__, 'foobar');
     }
@@ -349,7 +364,7 @@ final class MessageTest extends TestCase
     public function testSendWithEmptyFromAddress() : void
     {
         $this->message->removeFrom();
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             "The message 'From' address is empty"
         );
@@ -359,7 +374,7 @@ final class MessageTest extends TestCase
     public function testSendWithInvalidFromAddress() : void
     {
         $this->message->setFrom('foo');
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             "The message 'From' address 'foo' is not a valid email"
         );
@@ -370,7 +385,7 @@ final class MessageTest extends TestCase
     {
         $this->message->setFrom('foo@bar.com');
         $this->message->removeTo();
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             "The message 'To' address is empty"
         );
@@ -380,7 +395,7 @@ final class MessageTest extends TestCase
     public function testSendWithoutSubject() : void
     {
         $this->message->setFrom('foo@bar.com')->addTo('foo@baz');
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             "The message 'Subject' is empty"
         );
@@ -392,7 +407,7 @@ final class MessageTest extends TestCase
         $this->message->setFrom('foo@bar.com')
             ->addTo('foo@baz')
             ->setSubject('Foo bar');
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             'The message body is empty'
         );
@@ -405,7 +420,7 @@ final class MessageTest extends TestCase
             ->addTo('foo@baz')
             ->setSubject('Foo bar')
             ->setHtmlContent('');
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage(
             'The message body is empty'
         );
