@@ -10,6 +10,7 @@
 namespace Tests\Email;
 
 use Aplus\Email\Attachment;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 
 final class AttachmentTest extends TestCase
@@ -23,7 +24,7 @@ final class AttachmentTest extends TestCase
     public function testFilenameNotFound() : void
     {
         $filename = __DIR__ . '/unknown-file.png';
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Attachment file not found: ' . $filename);
         new Attachment($filename);
     }
@@ -50,6 +51,13 @@ final class AttachmentTest extends TestCase
     {
         $attachment = new Attachment(__FILE__, mimeType: 'image/jpeg');
         self::assertSame('image/jpeg', $attachment->getMimeType());
+    }
+
+    public function testInvalidCustomMimeType() : void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Invalid MIME type: foo');
+        new Attachment(__FILE__, mimeType: 'foo');
     }
 
     public function testSize() : void

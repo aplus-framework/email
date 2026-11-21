@@ -59,6 +59,11 @@ class Attachment
 
     public function setMimeType(?string $mimeType) : static
     {
+        if ($mimeType !== null
+            && !\preg_match('/^[a-z0-9\-]+\/[a-z0-9\-\+\.]+$/i', $mimeType)
+        ) {
+            throw new LogicException('Invalid MIME type: ' . $mimeType);
+        }
         $this->mimeType = $mimeType;
         return $this;
     }
