@@ -36,7 +36,7 @@ final class AttachmentTest extends TestCase
 
     public function testCustomName() : void
     {
-        $attachment = new Attachment(__FILE__, 'foo.js');
+        $attachment = new Attachment(__FILE__, "\\f\"o\r\no\n.js");
         self::assertSame('foo.js', $attachment->getName());
     }
 

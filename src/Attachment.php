@@ -52,11 +52,9 @@ class Attachment
 
     public function getName() : string
     {
-        if (isset($this->name)) {
-            return $this->name;
-        }
-        $name = \pathinfo($this->getFilename(), \PATHINFO_BASENAME);
-        return \htmlspecialchars($name, \ENT_QUOTES | \ENT_HTML5);
+        $name = $this->name ?? \pathinfo($this->getFilename(), \PATHINFO_BASENAME);
+        $name = \preg_replace('/[\r\n]/', '', $name);
+        return \str_replace(['"', '\\'], '', $name);
     }
 
     public function setMimeType(?string $mimeType) : static
