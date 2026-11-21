@@ -357,11 +357,17 @@ class Mailer
         if ($code !== 334) {
             return false;
         }
-        $code = $this->sendCommand(\base64_encode($this->getConfig('username')));
+        $code = $this->sendCommand(
+            \base64_encode($this->getConfig('username')),
+            sensitive: true
+        );
         if ($code !== 334) {
             return false;
         }
-        $code = $this->sendCommand(\base64_encode($this->getConfig('password')));
+        $code = $this->sendCommand(
+            \base64_encode($this->getConfig('password')),
+            sensitive: true
+        );
         return $code === 235;
     }
 
@@ -448,15 +454,16 @@ class Mailer
      * Send command to mail server.
      *
      * @param string $command
+     * @param  bool $sensitive
      *
      * @return int Response code
      */
-    protected function sendCommand(string $command) : int
+    protected function sendCommand(string $command, bool $sensitive = false) : int
     {
         // @phpstan-ignore-next-line
         \fwrite($this->socket, $command . $this->getConfig('crlf'));
         $response = $this->getResponse();
-        $this->addLog($command, $response);
+        $this->addLog($command, $response, $sensitive);
         // The last command could be: "EHLO $host".
         // And the last response is an empty string.
         // So, we ignore empty responses...
@@ -508,13 +515,17 @@ class Mailer
     /**
      * @param string $command
      * @param string $response
+     * @param bool $sensitive
      *
      * @return static
      */
-    protected function addLog(string $command, string $response) : static
+    protected function addLog(string $command, string $response, bool $sensitive = false) : static
     {
         if (!$this->getConfig('save_logs')) {
             return $this;
+        }
+        if ($sensitive) {
+            $command = '[Sensitive Data]';
         }
         $this->logs[] = [
             'command' => $command,

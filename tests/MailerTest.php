@@ -216,12 +216,12 @@ final class MailerTest extends TestCase
         }
         $log = $mailer->getLogs()[4];
         self::assertSame('AUTH LOGIN', $log['command']);
-        self::assertStringStartsWith('334', $log['responses'][0]);
+        self::assertStringStartsWith('334', $log['responses'][0]); // Username:
         $log = $mailer->getLogs()[5];
-        self::assertNotEmpty($log['command']);
-        self::assertStringStartsWith('334', $log['responses'][0]);
+        self::assertSame($log['command'], '[Sensitive Data]');
+        self::assertStringStartsWith('334', $log['responses'][0]); // Password:
         $log = $mailer->getLogs()[6];
-        self::assertNotEmpty($log['command']);
+        self::assertSame($log['command'], '[Sensitive Data]');
         self::assertStringStartsWith('235 ', $log['responses'][0]);
         $log = $mailer->getLogs()[7];
         self::assertStringStartsWith('MAIL FROM:', $log['command']);
