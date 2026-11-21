@@ -301,8 +301,24 @@ class Mailer
         $this->addLog('', $this->getResponse());
         $this->sendCommand('EHLO ' . $this->getConfig('hostname'));
         if ($this->getConfig('tls')) {
-            $this->sendCommand('STARTTLS');
-            \stream_socket_enable_crypto($this->socket, true, \STREAM_CRYPTO_METHOD_TLS_CLIENT);
+            $code = $this->sendCommand('STARTTLS');
+            if ($code !== 220) {
+                $error = 'SMTP server did not accept STARTTLS';
+                $this->addLog('', $error);
+                $this->setLastResponse($error);
+                return false;
+            }
+            $crypto = \stream_socket_enable_crypto(
+                $this->socket,
+                true,
+                \STREAM_CRYPTO_METHOD_TLS_CLIENT
+            );
+            if ($crypto !== true) {
+                $error = 'SMTP TLS negotiation failed';
+                $this->addLog('', $error);
+                $this->setLastResponse($error);
+                return false;
+            }
             $this->sendCommand('EHLO ' . $this->getConfig('hostname'));
         }
         return $this->authenticate();
