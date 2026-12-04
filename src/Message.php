@@ -185,7 +185,7 @@ class Message implements Stringable
     protected function checkHeaderValue(string $value) : string
     {
         if (\preg_match('/[\r\n]/', $value)) {
-            throw new LogicException('Header values cannot contain CR or LF');
+            throw new LogicException('Header values cannot contain CR/LF');
         }
         return $value;
     }
@@ -1103,7 +1103,7 @@ class Message implements Stringable
     {
         if (\str_contains($address, "\r") || \str_contains($address, "\n")) {
             throw new InvalidArgumentException(
-                'Invalid SMTP address (contains CR LF): ' . $address
+                'Invalid SMTP address (contains CR/LF): ' . $address
             );
         }
         if (!\filter_var($address, \FILTER_VALIDATE_EMAIL)) {

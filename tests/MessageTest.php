@@ -106,7 +106,7 @@ final class MessageTest extends TestCase
     public function testInvalidSmtpAddressWithCrLf() : void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Invalid SMTP address (contains CR LF): foo@bar.com\n");
+        $this->expectExceptionMessage("Invalid SMTP address (contains CR/LF): foo@bar.com\n");
         $this->message->addTo("foo@bar.com\n", 'Foo');
     }
 
@@ -147,7 +147,7 @@ final class MessageTest extends TestCase
     public function testInvalidHeaderValue() : void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Header values cannot contain CR or LF');
+        $this->expectExceptionMessage('Header values cannot contain CR/LF');
         $this->message->setHeader('foo', "foo\nbar");
     }
 
