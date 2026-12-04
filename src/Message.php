@@ -650,8 +650,16 @@ class Message implements Stringable
         string $cid,
         ?string $mimeType = null
     ) : static {
+        $this->validateCid($cid);
         $this->inlineAttachments[$cid] = new Attachment($filename, mimeType: $mimeType);
         return $this;
+    }
+
+    protected function validateCid(string $cid) : void
+    {
+        if (!\preg_match('/^[a-zA-Z0-9._+-]+(@[a-zA-Z0-9.-]+)?$/', $cid)) {
+            throw new InvalidArgumentException('Invalid Content-ID: ' . $cid);
+        }
     }
 
     /**

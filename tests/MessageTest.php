@@ -575,6 +575,13 @@ final class MessageTest extends TestCase
         );
     }
 
+    public function testInlineAttachmentWithInvalidContentId() : void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid Content-ID: <foo bar');
+        $this->message->setInlineAttachment(__FILE__, '<foo bar');
+    }
+
     public function testNoMethodToRenderData() : void
     {
         $this->expectException(\RuntimeException::class);
