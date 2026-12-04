@@ -1116,9 +1116,11 @@ class Message implements Stringable
     protected static function formatAddress(string $address, ?string $name = null) : string
     {
         static::validateAddress($address);
-        return $name !== null
-            ? '"' . $name . '" <' . $address . '>'
-            : $address;
+        if ($name !== null) {
+            $name = \str_replace(['\\', '"'], ['\\\\', '\"'], $name);
+            return '"' . $name . '" <' . $address . '>';
+        }
+        return $address;
     }
 
     /**

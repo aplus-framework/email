@@ -362,6 +362,10 @@ final class MessageTest extends TestCase
     {
         self::assertSame('foo@bar.com', MessageMock::formatAddress('foo@bar.com'));
         self::assertSame('"Foo Bar" <foo@bar.com>', MessageMock::formatAddress('foo@bar.com', 'Foo Bar'));
+        self::assertSame('"Foo \"Bar" <foo@bar.com>', MessageMock::formatAddress('foo@bar.com', 'Foo "Bar'));
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid SMTP address: foo@bar');
+        MessageMock::formatAddress('foo@bar');
     }
 
     public function testFormatAddressList() : void
