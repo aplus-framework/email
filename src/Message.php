@@ -1109,14 +1109,9 @@ class Message implements Stringable
 
     public static function validateAddress(string $address) : void
     {
-        if (\strpbrk($address, "\r\n") !== false) {
-            throw new InvalidArgumentException(
-                'Invalid SMTP address (contains CR/LF): ' . $address
-            );
-        }
         if (!\filter_var($address, \FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException(
-                'Invalid SMTP address: ' . $address
+                'Invalid email address: ' . $address
             );
         }
     }

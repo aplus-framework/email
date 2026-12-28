@@ -106,14 +106,14 @@ final class MessageTest extends TestCase
     public function testInvalidSmtpAddressWithCrLf() : void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Invalid SMTP address (contains CR/LF): foo@bar.com\n");
+        $this->expectExceptionMessage("Invalid email address: foo@bar.com\n");
         $this->message->addTo("foo@bar.com\n", 'Foo');
     }
 
     public function testInvalidSmtpAddress() : void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid SMTP address: foo@bar');
+        $this->expectExceptionMessage('Invalid email address: foo@bar');
         $this->message->addTo('foo@bar', 'Foo');
     }
 
@@ -364,7 +364,7 @@ final class MessageTest extends TestCase
         self::assertSame('"Foo Bar" <foo@bar.com>', MessageMock::formatAddress('foo@bar.com', 'Foo Bar'));
         self::assertSame('"Foo \"Bar" <foo@bar.com>', MessageMock::formatAddress('foo@bar.com', 'Foo "Bar'));
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid SMTP address: foo@bar');
+        $this->expectExceptionMessage('Invalid email address: foo@bar');
         MessageMock::formatAddress('foo@bar');
     }
 
@@ -394,7 +394,7 @@ final class MessageTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(
-            'Invalid SMTP address: foo.com'
+            'Invalid email address: foo.com'
         );
         $this->message->setFrom('foo.com');
     }
