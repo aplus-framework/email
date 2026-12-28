@@ -47,15 +47,15 @@ class EmailCollector extends Collector
 
     public function getContents() : string
     {
-        \ob_start();
+        $this->obStart();
         if (!isset($this->mailer)) {
             echo '<p>This collector has not been added to a Mailer instance.</p>';
-            return \ob_get_clean();
+            return $this->obGetClean();
         }
         echo $this->showHeader();
         if (!$this->hasData()) {
             echo '<p>No messages have been sent.</p>';
-            return \ob_get_clean(); // @phpstan-ignore-line
+            return $this->obGetClean();
         }
         $count = \count($this->getData()); ?>
         <h1>Messages</h1>
@@ -153,12 +153,12 @@ class EmailCollector extends Collector
             <?php
             endif;
         endforeach;
-        return \ob_get_clean(); // @phpstan-ignore-line
+        return $this->obGetClean();
     }
 
     protected function showHeader() : string
     {
-        \ob_start();
+        $this->obStart();
         $configs = $this->mailer->getConfigs();
         ?>
         <p><strong>Host:</strong> <?= D::esc($configs['host']) ?></p>
@@ -168,7 +168,7 @@ class EmailCollector extends Collector
         <p><strong>Keep Alive:</strong> <?= $configs['keep_alive'] ? 'Yes' : 'No' ?></p>
         <p><strong>Save Logs:</strong> <?= $configs['save_logs'] ? 'Yes' : 'No' ?></p>
         <?php
-        return \ob_get_clean(); // @phpstan-ignore-line
+        return $this->obGetClean();
     }
 
     protected function getTotalMessagesSent() : int
